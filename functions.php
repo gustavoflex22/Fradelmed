@@ -658,6 +658,30 @@ function fradelmed_enqueue_checkout_blocks_controls_local() {
 }
 add_action( 'wp_enqueue_scripts', 'fradelmed_enqueue_checkout_blocks_controls_local', 40 );
 
+function fradelmed_enqueue_rede_installments_fallback() {
+    if ( ! function_exists( 'is_checkout' ) || ! is_checkout() ) {
+        return;
+    }
+
+    if ( function_exists( 'is_order_received_page' ) && is_order_received_page() ) {
+        return;
+    }
+
+    $script_path = get_template_directory() . '/assets/js/rede-installments-fallback.js';
+    if ( ! file_exists( $script_path ) ) {
+        return;
+    }
+
+    wp_enqueue_script(
+        'fradelmed-rede-installments-fallback',
+        get_template_directory_uri() . '/assets/js/rede-installments-fallback.js',
+        array( 'jquery' ),
+        filemtime( $script_path ),
+        true
+    );
+}
+add_action( 'wp_enqueue_scripts', 'fradelmed_enqueue_rede_installments_fallback', 50 );
+
 function fm_update_checkout_qty() {
     if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
         wp_send_json_error( array( 'message' => __( 'Carrinho indisponivel.', 'fradelmed-theme' ) ), 400 );
